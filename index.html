@@ -67,42 +67,43 @@ footer{background:var(--wine2);color:#f8e9d0;text-align:center;padding:34px 15px
 <section class="scene"><div class="panel"><div class="kicker">Venue<span class="ta">திருமண மண்டபம்</span></div><h2>PUDHUSRANGUDI NADAR<br>MARRIAGE HALL<span class="ta">புதுச்சரங்குடி நாடார் திருமண மண்டபம்</span></h2><p>Royapuram, Chennai<span class="ta">ராயபுரம், சென்னை</span></p><div class="rule"></div><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Pudhusrangudi+Nadar+Marriage+Hall+Royapuram+Chennai">OPEN MAP<span class="ta" style="color:#fff2df">வழியைக் காண</span></a></div></section>
 <section class="scene"><div class="panel"><div class="kicker">With love<span class="ta">அன்புடன்</span></div><div class="script">Soundar & Sam</div><div class="rule"></div><p>Thank you for being part of our special day<span class="ta">எங்களின் சிறப்பான நாளில் பங்கேற்பதற்கு நன்றி</span></p></div></section>
 <section class="scene"><div class="panel"><div class="kicker">Invitation<span class="ta">அழைப்பு</span></div><div class="script">Soundar</div><div class="amp">&</div><div class="script">Sam</div><div class="rule"></div><p>27 & 28 January 2027</p></div></section>
-</main><button class="music" id="music" aria-label="Toggle music">♫</button><audio id="bgm" src="user-selected-wedding-music.mp3" loop preload="auto"></audio>
+</main><button class="music" id="music" aria-label="Toggle music">♫</button><audio id="bgm" src="https://soundysami-pixel.github.io/soundar-sam-wedding/user-selected-wedding-music.mp3" loop preload="auto" playsinline></audio>
 <footer><div class="script">Soundar & Samitha</div><p>27–28 January 2027<span class="ta" style="color:#f8e9d0">27–28 ஜனவரி 2027</span></p></footer>
 <script>
 const audio=document.getElementById('bgm');
 const music=document.getElementById('music');
 const openButton=document.getElementById('open');
-let musicStarted=false;
-async function startMusic(){
+function updateMusicButton(playing){
+  music.textContent=playing?'♫':'♪';
+  music.setAttribute('aria-label',playing?'Pause music':'Play music');
+}
+async function playWeddingMusic(){
   try{
-    audio.load();
-    await audio.play();
-    music.textContent='♫';
-    music.setAttribute('aria-label','Pause music');
-    musicStarted=true;
+    const result=audio.play();
+    if(result && typeof result.then==='function') await result;
+    updateMusicButton(true);
   }catch(error){
-    music.textContent='♪';
-    music.setAttribute('aria-label','Play music');
+    updateMusicButton(false);
+    console.log('Music playback needs a tap on the music button:',error);
   }
 }
-openButton.addEventListener('click',async()=>{
+openButton.addEventListener('click',()=>{
   document.getElementById('intro').style.display='none';
   document.getElementById('main').style.display='block';
   music.style.display='grid';
   window.scrollTo(0,0);
-  await startMusic();
+  playWeddingMusic();
 });
-music.addEventListener('click',async()=>{
-  if(audio.paused){await startMusic();}
-  else{
-    audio.pause();
-    music.textContent='♪';
-    music.setAttribute('aria-label','Play music');
-    musicStarted=false;
-  }
+music.addEventListener('click',()=>{
+  if(audio.paused){playWeddingMusic();}
+  else{audio.pause();updateMusicButton(false);}
 });
-audio.addEventListener('ended',()=>{music.textContent='♪';musicStarted=false;});
+audio.addEventListener('play',()=>updateMusicButton(true));
+audio.addEventListener('pause',()=>updateMusicButton(false));
+audio.addEventListener('error',()=>{
+  updateMusicButton(false);
+  console.log('Could not load wedding music:',audio.error);
+});
 const days=document.getElementById('days');[['ஞா','S'],['தி','M'],['செ','T'],['பு','W'],['வி','T'],['வெ','F'],['ச','S']].forEach(([ta,en])=>{let s=document.createElement('span');s.className='weekday';s.innerHTML=ta+'<br><small>'+en+'</small>';days.append(s)});const offset=new Date(2027,0,1).getDay();for(let i=0;i<offset;i++){let blank=document.createElement('span');blank.className='empty';blank.textContent='0';days.append(blank)}for(let i=1;i<=31;i++){let s=document.createElement('span');s.textContent=i;if(i===27||i===28)s.className='marked';days.append(s)}
 const target=new Date('2027-01-27T19:00:00+05:30').getTime();function tick(){let d=Math.max(0,target-Date.now()),v=[Math.floor(d/86400000),Math.floor(d/3600000)%24,Math.floor(d/60000)%60,Math.floor(d/1000)%60];document.querySelectorAll('#count b').forEach((e,i)=>e.textContent=String(v[i]).padStart(2,'0'))}tick();setInterval(tick,1000);
 let n=0,t=setInterval(()=>{let p=document.createElement('i');p.className='petal';p.textContent=['✿','❀','✧'][Math.floor(Math.random()*3)];p.style.left=Math.random()*100+'vw';p.style.fontSize=(12+Math.random()*16)+'px';p.style.setProperty('--drift',(Math.random()*140-70)+'px');p.style.animationDuration=(6+Math.random()*5)+'s';document.getElementById('petals').append(p);setTimeout(()=>p.remove(),12000);if(++n>70)clearInterval(t)},260);
